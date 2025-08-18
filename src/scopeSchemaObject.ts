@@ -26,7 +26,8 @@ const extractOwnedByTarget = (fragment: string): TableTarget => {
 
 const extractOnTableTarget = (fragment: string): TableTarget => {
   const { name, schema } =
-    fragment.match(/ON TABLE\s(?<schema>[^.]+)\.(?<name>\S+)/u)?.groups ?? {};
+    fragment.match(/ON TABLE\s(?<schema>[^.]+)\."?(?<name>[^\s"]+)"?/u)
+      ?.groups ?? {};
 
   if (!schema) {
     throw new Error('Invalid ON TABLE target');
@@ -44,7 +45,7 @@ const extractOnTableTarget = (fragment: string): TableTarget => {
 
 const extractCreateIndexTarget = (fragment: string): TableTarget => {
   const { name, schema } =
-    fragment.match(/ON\s(?<schema>[^.]+)\.(?<name>\S+)/u)?.groups ?? {};
+    fragment.match(/ON\s(?<schema>[^.]+)\."?(?<name>[^\s"]+)"?/u)?.groups ?? {};
 
   if (!schema) {
     throw new Error('Invalid CREATE INDEX target');
@@ -97,8 +98,9 @@ const extractCreatePolicyTarget = (fragment: string): TableTarget => {
 
 const extractAlterTableTarget = (fragment: string): TableTarget => {
   const { name, schema } =
-    fragment.match(/ALTER TABLE (?:ONLY\s)?(?<schema>[^.]+)\.(?<name>\S+)/u)
-      ?.groups ?? {};
+    fragment.match(
+      /ALTER TABLE (?:ONLY\s)?(?<schema>[^.]+)\."?(?<name>[^\s"]+)"?/u,
+    )?.groups ?? {};
 
   if (!schema) {
     throw new Error('Invalid ALTER TABLE target');
