@@ -60,6 +60,41 @@ const extractCreateIndexTarget = (fragment: string): TableTarget => {
   };
 };
 
+const extractCreateRowSecurityTarget = (fragment: string): TableTarget => {
+  const { name, schema } =
+    fragment.match(/TABLE\s(?<schema>[^.]+)\."?(?<name>[^\s"]+)"?/u)?.groups ??
+    {};
+  if (!schema) {
+    throw new Error('Invalid CREATE ROW SECURITY target');
+  }
+
+  if (!name) {
+    throw new Error('Invalid CREATE ROW SECURITY target');
+  }
+
+  return {
+    name,
+    schema,
+  };
+};
+
+const extractCreatePolicyTarget = (fragment: string): TableTarget => {
+  const { name, schema } =
+    fragment.match(/ON\s(?<schema>[^.]+)\."?(?<name>[^\s"]+)"?/u)?.groups ?? {};
+  if (!schema) {
+    throw new Error('Invalid CREATE POLICY target');
+  }
+
+  if (!name) {
+    throw new Error('Invalid CREATE POLICY target');
+  }
+
+  return {
+    name,
+    schema,
+  };
+};
+
 const extractAlterTableTarget = (fragment: string): TableTarget => {
   const { name, schema } =
     fragment.match(/ALTER TABLE (?:ONLY\s)?(?<schema>[^.]+)\.(?<name>\S+)/u)
@@ -385,6 +420,26 @@ const scopeAttributedSchemaObject = (
       schemaObjects,
       createIndexTarget.name,
       createIndexTarget.schema,
+    );
+  }
+
+  if (subject.header.Type === 'ROW SECURITY') {
+    const createRowSecurityTarget = extractCreateRowSecurityTarget(subject.sql);
+
+    return findTableLikeOwner(
+      schemaObjects,
+      createRowSecurityTarget.name,
+      createRowSecurityTarget.schema,
+    );
+  }
+
+  if (subject.header.Type === 'POLICY') {
+    const createPolicyTarget = extractCreatePolicyTarget(subject.sql);
+
+    return findTableLikeOwner(
+      schemaObjects,
+      createPolicyTarget.name,
+      createPolicyTarget.schema,
     );
   }
 

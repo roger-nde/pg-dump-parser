@@ -42,6 +42,8 @@ const AttributedHeaderZodSchema = z.object({
     'TRIGGER',
     'TYPE',
     'VIEW',
+    'ROW SECURITY',
+    'POLICY',
   ]),
 });
 

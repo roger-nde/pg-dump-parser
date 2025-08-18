@@ -253,6 +253,24 @@ CREATE TABLE public.foo (
 ALTER TABLE public.foo OWNER TO postgres;
 
 --
+-- Name: foo_rls; Type: ROW SECURITY; Schema: public; Owner: postgres
+--
+
+ALTER TABLE public.foo ENABLE ROW LEVEL SECURITY;
+
+--
+-- Name: foo foo_policy_1; Type: POLICY; Schema: public; Owner: postgres
+--
+
+CREATE POLICY foo_policy_1 ON public.foo FOR SELECT USING (id = 1);
+
+--
+-- Name: foo foo_policy_2; Type: POLICY; Schema: public; Owner: postgres
+--
+
+CREATE POLICY foo_policy_2 ON public."foo" FOR SELECT USING (id = 2);
+
+--
 -- Name: TABLE foo; Type: COMMENT; Schema: public; Owner: postgres
 --
 
@@ -996,6 +1014,63 @@ test('extracts INDEX', async () => {
     },
     sql: multiline`
       CREATE UNIQUE INDEX bar_uid_idx ON public.bar USING btree (uid);
+    `,
+  });
+});
+
+test('extracts ROW SECURITY', async () => {
+  expectSchemeObject({
+    header: {
+      Name: 'foo_rls',
+      Owner: 'postgres',
+      Schema: 'public',
+      Type: 'ROW SECURITY',
+    },
+    scope: {
+      name: 'foo',
+      schema: 'public',
+      type: 'TABLE',
+    },
+    sql: multiline`
+      ALTER TABLE public.foo ENABLE ROW LEVEL SECURITY;
+    `,
+  });
+});
+
+test('extracts POLICY', async () => {
+  expectSchemeObject({
+    header: {
+      Name: 'foo foo_policy_1',
+      Owner: 'postgres',
+      Schema: 'public',
+      Type: 'POLICY',
+    },
+    scope: {
+      name: 'foo',
+      schema: 'public',
+      type: 'TABLE',
+    },
+    sql: multiline`
+      CREATE POLICY foo_policy_1 ON public.foo FOR SELECT USING (id = 1);
+    `,
+  });
+});
+
+test('extracts POLICY', async () => {
+  expectSchemeObject({
+    header: {
+      Name: 'foo foo_policy_2',
+      Owner: 'postgres',
+      Schema: 'public',
+      Type: 'POLICY',
+    },
+    scope: {
+      name: 'foo',
+      schema: 'public',
+      type: 'TABLE',
+    },
+    sql: multiline`
+      CREATE POLICY foo_policy_2 ON public.\"foo\" FOR SELECT USING (id = 2);
     `,
   });
 });
